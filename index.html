@@ -4,18 +4,341 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kira — AI Receipt Tracker for Malaysians</title>
+  <meta name="description" content="Scan receipts, track spending, and never lose a claim again. Kira is an AI-powered finance app built for Malaysians." />
   <style>
-    body { font-family: -apple-system, sans-serif; background: #1a1a2e; color: #fff; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-    .logo { color: #00e0be; font-size: 28px; font-weight: 300; letter-spacing: 1px; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f0f1a;
+      color: #ffffff;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .logo { color: #00e0be; font-size: 20px; font-weight: 300; letter-spacing: 1px; }
     .logo b { font-weight: 700; }
-    p { color: rgba(255,255,255,0.5); font-size: 14px; margin-top: 12px; }
-    a { color: #00e0be; }
+    nav a {
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      font-size: 13px;
+      margin-left: 24px;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: #00e0be; }
+
+    /* HERO */
+    .hero {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 100px 24px 80px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,224,190,0.1);
+      border: 1px solid rgba(0,224,190,0.25);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: #00e0be;
+      letter-spacing: 0.5px;
+      margin-bottom: 28px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #00e0be;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 56px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    h1 span { color: #00e0be; }
+
+    .subtitle {
+      font-size: 18px;
+      color: rgba(255,255,255,0.55);
+      max-width: 480px;
+      margin: 0 auto 48px;
+      line-height: 1.65;
+    }
+
+    /* WAITLIST FORM */
+    .waitlist-form {
+      display: flex;
+      gap: 10px;
+      max-width: 440px;
+      margin: 0 auto 16px;
+    }
+
+    .waitlist-form input {
+      flex: 1;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .waitlist-form input::placeholder { color: rgba(255,255,255,0.35); }
+    .waitlist-form input:focus { border-color: #00e0be; }
+
+    .waitlist-form button {
+      background: #00e0be;
+      color: #0f0f1a;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .waitlist-form button:hover { opacity: 0.88; }
+    .waitlist-form button:active { transform: scale(0.97); }
+
+    .waitlist-note {
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 64px;
+    }
+
+    /* SUCCESS STATE */
+    .success-msg {
+      display: none;
+      background: rgba(0,224,190,0.1);
+      border: 1px solid rgba(0,224,190,0.3);
+      border-radius: 12px;
+      padding: 16px 24px;
+      color: #00e0be;
+      font-size: 15px;
+      max-width: 440px;
+      margin: 0 auto 16px;
+      text-align: center;
+    }
+
+    /* FEATURES */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 24px 100px;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 24px 20px;
+    }
+
+    .feature-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .feature-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.55;
+    }
+
+    /* DIVIDER */
+    .section-divider {
+      width: 1px;
+      height: 40px;
+      background: rgba(255,255,255,0.1);
+      margin: 0 auto 40px;
+    }
+
+    /* SOCIAL PROOF */
+    .social-proof {
+      text-align: center;
+      padding: 0 24px 80px;
+    }
+
+    .social-proof p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 16px;
+    }
+
+    .avatars {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #1a2a3a;
+      border: 2px solid #0f0f1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      margin-left: -8px;
+    }
+
+    .avatar:first-child { margin-left: 0; }
+
+    .avatar-count {
+      margin-left: 12px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 32px 24px;
+      text-align: center;
+      color: rgba(255,255,255,0.3);
+      font-size: 13px;
+    }
+
+    footer a { color: #00e0be; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      nav { padding: 16px 20px; }
+      .hero { padding: 64px 20px 48px; }
+      .waitlist-form { flex-direction: column; }
+      .waitlist-form button { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <div style="text-align:center">
-    <div class="logo"><b>[</b>kira<b>]</b></div>
-    <p>AI receipt tracker for Malaysians.<br/><a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="terms.html">Terms of Service</a></p>
+
+<nav>
+  <div class="logo"><b>[</b>kira<b>]</b></div>
+  <div>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
   </div>
+</nav>
+
+<div class="hero">
+  <div class="badge">
+    <div class="badge-dot"></div>
+    Early Access — Malaysia
+  </div>
+
+  <h1>Your receipts.<br/><span>Tracked instantly.</span></h1>
+
+  <p class="subtitle">
+    Scan a receipt and Kira logs it automatically — merchant, amount, category. Built for Malaysians who want clarity over their spending.
+  </p>
+
+  <form class="waitlist-form" id="waitlistForm">
+    <input type="email" id="emailInput" placeholder="your@email.com" required />
+    <button type="submit">Join Waitlist</button>
+  </form>
+
+  <div class="success-msg" id="successMsg">
+    ✓ You're on the list! We'll reach out when Kira launches.
+  </div>
+
+  <p class="waitlist-note">No spam. Just a launch notification when we're ready.</p>
+</div>
+
+<div class="section-divider"></div>
+
+<div class="features">
+  <div class="feature-card">
+    <div class="feature-icon">📷</div>
+    <div class="feature-title">Scan any receipt</div>
+    <div class="feature-desc">Point your camera at a receipt and Kira reads the merchant, amount, and date — even crumpled ones.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">📊</div>
+    <div class="feature-title">Know where it goes</div>
+    <div class="feature-desc">See your spending by category, set monthly limits, and get alerted before you overspend.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">💼</div>
+    <div class="feature-title">Claim work expenses</div>
+    <div class="feature-desc">Switch to Work mode, log claimable receipts separately, and export a PDF before your deadline.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🔒</div>
+    <div class="feature-title">Your data, only yours</div>
+    <div class="feature-desc">No bank logins. No card numbers. PDPA compliant. Delete everything, anytime, from the app.</div>
+  </div>
+</div>
+
+<div class="social-proof">
+  <p>Trusted by early testers in KL</p>
+  <div class="avatars">
+    <div class="avatar">JL</div>
+    <div class="avatar">VT</div>
+    <div class="avatar">ZW</div>
+    <div class="avatar">AN</div>
+    <span class="avatar-count">+12 on the waitlist</span>
+  </div>
+</div>
+
+<footer>
+  <p>&copy; 2026 Mengira Holdings Sdn Bhd &nbsp;·&nbsp; <a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="terms.html">Terms of Service</a></p>
+  <p style="margin-top:6px;">Made in Malaysia 🇲🇾</p>
+</footer>
+
+<script>
+  const WAITLIST_URL = 'https://docs.google.com/forms/d/1X6F-Azk052ykVxGroUeEfy0Pj-Ujg2abcYu_So2a8kg/viewform';
+
+  document.getElementById('waitlistForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('emailInput').value;
+    // Open the Google Form with email pre-filled if possible, else just open it
+    const url = WAITLIST_URL + '?usp=pp_url&entry.EMAIL=' + encodeURIComponent(email);
+    window.open(url, '_blank');
+    // Show success
+    document.getElementById('waitlistForm').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+  });
+</script>
+
 </body>
 </html>
